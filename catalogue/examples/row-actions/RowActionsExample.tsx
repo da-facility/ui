@@ -14,7 +14,10 @@ const groups: Row[] = [
 /** `/row-actions/many`: this many people, each row with its actions, as a large client's people list. */
 export const MANY_ROWS = 2000;
 
-/** Rows with two actions with plain icons, a locked one, rows with more actions, and the same list narrow. */
+/**
+ * Rows with two actions with plain icons, a locked one, rows with more actions, the same list narrow, and a list whose
+ * icons stand at any width (`minWidth={0}`), which is still the menu on a phone.
+ */
 export function RowActionsExample({page, tweaks}: ExampleProps) {
   if (page === 'many') return <ManyRows />;
   return <Examples tweaks={tweaks} />;
@@ -62,6 +65,7 @@ function Examples({tweaks}: Pick<ExampleProps, 'tweaks'>) {
     {label: 'Extend access…', onClick: () => setSaid(`Extend ${name}.`)},
     {label: 'Withdraw the invitation…', isDestructive: true, onClick: () => setSaid(`Withdraw ${name}.`)},
   ];
+  const projects: Row[] = [{name: 'Season 2026', detail: '12 galleries'}, {name: 'Cup final', detail: '3 galleries'}];
   const list = (narrow: boolean, title: string) => (
     <section>
       <h2>{title}</h2>
@@ -98,6 +102,22 @@ function Examples({tweaks}: Pick<ExampleProps, 'tweaks'>) {
                 <span onPointerEnter={() => setPointed(name)} data-pointed={pointed === name || undefined}>
                   <RowActions label={`Actions for ${name}`} actions={more(name)} />
                 </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2>Icons at any width (minWidth 0): icons on a computer, the menu on a phone</h2>
+      <table className="row-actions-example__table row-actions-example__table--narrow">
+        <tbody>
+          {projects.map(row => (
+            <tr key={row.name}>
+              <th scope="row">{row.name}</th>
+              <td>{row.detail}</td>
+              <td className="row-actions-example__end">
+                <RowActions label={`Actions for ${row.name}`} actions={two(row)} minWidth={0} />
               </td>
             </tr>
           ))}

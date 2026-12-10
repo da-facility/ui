@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+Other changes:
+
+- `RowActions` on phones: a row in a list wide enough for icons (`minWidth={0}`, or a list wider than `minWidth`) showed neither its icons nor its "…", so its actions could not be reached. It shows its "…" with all of them, as every row on a phone does, from the first paint.
+
 ## 1.12.1
 
 Other changes:

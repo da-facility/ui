@@ -159,3 +159,60 @@ test('a row that renders again as it is pointed at still opens its menu with one
     await expect(page.getByRole('menu')).toHaveCount(0);
   }
 });
+
+test('a list whose icons stand at any width (minWidth 0) is still the menu on a phone, reached and named as every row’s', async ({page}) => {
+  const errors = collectErrors(page);
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto('/render/row-actions');
+  const any = lists(page).nth(3);
+  const menu = any.getByRole('button', {name: 'Actions for Season 2026'});
+  // Before 1.13.0 the wide list's rule hid the "…" too: neither form showed, and the row's actions were out of reach.
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveAttribute('aria-haspopup', 'menu');
+  await expect(any.getByRole('button', {name: 'Rename…'})).toHaveCount(0);
+  // By keyboard: Tab reaches it, Enter opens the menu with both actions, and one acts.
+  await page.getByText('Nothing done yet.').click();
+  for (let i = 0; i < 40 && !(await menu.evaluate(element => element === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(menu).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem')).toHaveText(['Rename…', 'Remove group…']);
+  await expect(page.getByRole('menuitem', {name: 'Rename…'})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.row-actions-example__said')).toHaveText('Rename Season 2026.');
+  // By touch or mouse the same.
+  await any.getByRole('button', {name: 'Actions for Cup final'}).click();
+  await page.getByRole('menuitem', {name: 'Remove group…'}).click();
+  await expect(page.locator('.row-actions-example__said')).toHaveText('Remove Cup final.');
+  expect(errors).toEqual([]);
+});
+
+test('before hydration CSS alone chooses the menu on a phone, also in a list wide enough for icons', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto('/render/row-actions');
+  await expect(lists(page).nth(0)).toBeVisible();
+  // Both light forms, as a server draws them, in a wide list and in a narrow one.
+  const shown = await page.evaluate(() => ['true', 'false'].map(wide => {
+    const row = document.body.appendChild(document.createElement('span'));
+    row.className = 'row-actions';
+    row.dataset.rowActions = 'icons';
+    row.dataset.wide = wide;
+    row.innerHTML = '<span class="row-actions__icons"><button>Rename…</button></span><span class="row-actions__menu"><button>Actions</button></span>';
+    const display = (selector: string) => getComputedStyle(row.querySelector(selector)!).display;
+    const result = {icons: display('.row-actions__icons'), menu: display('.row-actions__menu')};
+    row.remove();
+    return result;
+  }));
+  // (inline-flex where the row stands in text; the probe's parent may lay it out as a block: anything but none.)
+  for (const form of shown) {
+    expect(form.icons).toBe('none');
+    expect(form.menu).not.toBe('none');
+  }
+});
+
+test('the same list on a computer: icons, even in a narrow list', async ({page}, info) => {
+  test.skip(isMobile(info), 'the icons are for computers');
+  await page.goto('/render/row-actions');
+  const any = lists(page).nth(3);
+  await expect(any.getByRole('group', {name: 'Actions for Season 2026'}).getByRole('button', {name: 'Rename…'})).toBeVisible();
+  await expect(any.getByRole('button', {name: 'Actions for Season 2026'})).toHaveCount(0);
+});

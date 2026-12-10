@@ -36,12 +36,13 @@
   display: none;
 }
 
-/* Phones: the menu, from the first paint. */
+/* Phones: the menu, from the first paint, also in a list wide enough for icons (`data-wide`, such as `minWidth={0}`):
+   these rules name `data-wide` so they outweigh the wide list's rule above, which would hide both forms. */
 @media (max-width: 768px) {
-  .row-actions[data-row-actions='icons'] .row-actions__icons {
+  .row-actions[data-row-actions='icons'][data-wide] .row-actions__icons {
     display: none;
   }
-  .row-actions[data-row-actions='icons'] .row-actions__menu {
+  .row-actions[data-row-actions='icons'][data-wide] .row-actions__menu {
     display: inline-flex;
   }
 }
