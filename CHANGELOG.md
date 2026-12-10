@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+New:
+
+- `Dialog`: the first `[data-autofocus]` that appears inside an open dialog after it opened (such as a field drawn once a read has answered) takes the focus, as one that is there at the opening does, unless the person has already pressed a key, pressed or typed, or the focus was moved from where the opening put it. A dialog whose fields come later no longer leaves the focus on its title or a button. Nothing changes for a dialog whose field is there at once or that has none. A plain box marked `data-autofocus` (such as `<div data-autofocus>` around a `TextInput` or a `RadioList`) gives the focus to its checked radio or its first field, at the opening as well. Mark a field that may come later that way, not with `hasAutoFocus`: Astryx's prop also sets React's `autoFocus`, which focuses the field when it mounts even after the person has acted. A marked element that can take the focus itself (a field, a button, one with a `tabindex`) takes it as before. `Dialog` is now the library's wrapper of Astryx's, with the same props.
+
 Other changes:
 
 - `RowActions` on phones: a row in a list wide enough for icons (`minWidth={0}`, or a list wider than `minWidth`) showed neither its icons nor its "…", so its actions could not be reached. It shows its "…" with all of them, as every row on a phone does, from the first paint.

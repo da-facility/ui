@@ -15,7 +15,9 @@ export {Banner, type BannerProps} from '@astryxdesign/core/Banner';
 export {BreadcrumbItem, Breadcrumbs, type BreadcrumbItemProps, type BreadcrumbsProps} from '@astryxdesign/core/Breadcrumbs';
 export {Button, type ButtonProps} from '@astryxdesign/core/Button';
 export {CheckboxInput, type CheckboxInputProps} from '@astryxdesign/core/CheckboxInput';
-export {Dialog, DialogHeader, type DialogHeaderProps, type DialogProps} from '@astryxdesign/core/Dialog';
+// The library's wrapper: Astryx's Dialog, plus the focus of a `[data-autofocus]` that comes after the opening.
+export {Dialog, type DialogProps} from './components/dialog/Dialog';
+export {DialogHeader, type DialogHeaderProps} from '@astryxdesign/core/Dialog';
 export {
   DropdownMenu,
   DropdownMenuDivider,

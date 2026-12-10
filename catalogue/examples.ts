@@ -18,6 +18,7 @@ import {CycleButtonExample} from './examples/cycle-button/CycleButtonExample';
 import {PanelButtonExample} from './examples/panel-button/PanelButtonExample';
 import {SearchFieldExample} from './examples/search-field/SearchFieldExample';
 import {RowActionsExample} from './examples/row-actions/RowActionsExample';
+import {DialogExample} from './examples/dialog/DialogExample';
 import {SelectionBarExample} from './examples/selection-bar/SelectionBarExample';
 import {ToastsExample} from './examples/toasts/ToastsExample';
 import {UserMenuExample} from './examples/user-menu/UserMenuExample';
@@ -155,6 +156,14 @@ export const examples: Example[] = [
     description: 'A row\'s actions given once: up to two plain icons where the list is wide enough, else its “…” menu; /row-actions/many holds 2,000 rows.',
     tweaks: [{id: 'single', label: 'One action', group: 'State'}],
     Component: RowActionsExample,
+  },
+  {
+    id: 'dialog',
+    name: 'Dialog',
+    kind: 'Component',
+    description: 'A dialog whose field comes after a read takes the focus there when it comes, unless the person acted first; /dialog/never has no field, /dialog/at-once has it at the opening.',
+    tweaks: [],
+    Component: DialogExample,
   },
   {
     id: 'media-card',
