@@ -87,3 +87,25 @@ test('a field there at the opening takes the focus as before', async ({page}) =>
   await open(page, 'at-once');
   await expect(field(page)).toBeFocused();
 });
+
+test('a focus moved by a script or an assistive technology before the field came stays where it was put', async ({page}) => {
+  await open(page, '');
+  // Moved without a key or a press, as an assistive technology or the app's own code might.
+  await dialog(page).getByRole('button', {name: 'Save'}).evaluate(button => (button as HTMLElement).focus());
+  await expect(dialog(page).getByRole('button', {name: 'Save'})).toBeFocused();
+  const before = await focused(page);
+  await expect(field(page)).toBeVisible({timeout: LATE_MS + 3000});
+  await page.waitForTimeout(500);
+  expect(await focused(page)).toBe(before);
+});
+
+test('a wheel scrolled before the field came keeps the focus where it is', async ({page}) => {
+  await open(page, '');
+  const before = await focused(page);
+  const box = (await dialog(page).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, 40);
+  await expect(field(page)).toBeVisible({timeout: LATE_MS + 3000});
+  await page.waitForTimeout(500);
+  expect(await focused(page)).toBe(before);
+});
