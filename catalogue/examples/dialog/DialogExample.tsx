@@ -5,14 +5,17 @@ import './dialog-example.css';
 
 /** How long the example's read takes before the field comes. */
 export const LATE_MS = 1200;
+/** `/dialog/too-late`: after the 10 seconds the dialog watches for a late field. */
+export const TOO_LATE_MS = 12_000;
 
 /**
  * A dialog whose field comes after a read (`/dialog`), one whose field never comes (`/dialog/never`, the read fails
- * quietly) and one whose field is there at the opening (`/dialog/at-once`): the field takes the focus in the first and
- * the last, unless the person has pressed, typed or moved the focus first.
+ * quietly), one whose field is there at the opening (`/dialog/at-once`) and one whose field comes after 12 seconds
+ * (`/dialog/too-late`): the field takes the focus in the first and the third, unless the person has pressed, typed or
+ * moved the focus first, and not in the last.
  */
 export function DialogExample({page}: ExampleProps) {
-  const way = page === 'never' || page === 'at-once' ? page : 'late';
+  const way = page === 'never' || page === 'at-once' || page === 'too-late' ? page : 'late';
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState('');
   const [isLoaded, setIsLoaded] = useState(false);
@@ -23,12 +26,12 @@ export function DialogExample({page}: ExampleProps) {
     const timer = setTimeout(() => {
       setName('Cup final');
       setIsLoaded(true);
-    }, LATE_MS);
+    }, way === 'too-late' ? TOO_LATE_MS : LATE_MS);
     return () => clearTimeout(timer);
   }, [isOpen, way]);
   return <main className="dialog-example">
     <h1>Dialog</h1>
-    <p>{way === 'late' ? `The field comes ${LATE_MS} ms after the dialog opens.` : way === 'never' ? 'The field never comes.' : 'The field is there when the dialog opens.'}</p>
+    <p>{way === 'late' || way === 'too-late' ? `The field comes ${way === 'late' ? LATE_MS : TOO_LATE_MS} ms after the dialog opens.` : way === 'never' ? 'The field never comes.' : 'The field is there when the dialog opens.'}</p>
     <Button label="Rename gallery…" variant="secondary" onClick={() => setIsOpen(true)} />
     <Dialog isOpen={isOpen} onOpenChange={setIsOpen} purpose="form">
       <DialogHeader title="Rename gallery" onOpenChange={setIsOpen} />

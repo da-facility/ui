@@ -161,7 +161,7 @@ export const examples: Example[] = [
     id: 'dialog',
     name: 'Dialog',
     kind: 'Component',
-    description: 'A dialog whose field comes after a read takes the focus there when it comes, unless the person acted first; /dialog/never has no field, /dialog/at-once has it at the opening.',
+    description: 'A dialog whose field comes after a read takes the focus there when it comes, unless the person acted first; /dialog/never has no field, /dialog/at-once has it at the opening, /dialog/too-late after the 10 seconds the dialog watches.',
     tweaks: [],
     Component: DialogExample,
   },

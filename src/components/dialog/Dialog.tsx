@@ -10,6 +10,13 @@ export type {DialogProps};
  */
 const MOVES = ['keydown', 'pointerdown', 'input', 'click', 'wheel', 'focusin'] as const;
 
+/**
+ * How long after the opening a mark that comes later still takes the focus. A screen reader's virtual cursor and a
+ * person only reading move no focus and send no event the page sees: past this a late field would pull them away from
+ * where they read, so the watch ends.
+ */
+const LATE_FOCUS_MS = 10_000;
+
 /** A field, as a box marked `data-autofocus` around one hands the focus to it. */
 const FIELD = 'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [role="combobox"]:not([aria-disabled="true"])';
 
@@ -51,7 +58,7 @@ function firstMark(dialog: HTMLDialogElement) {
  *
  * Watched with one `MutationObserver` on the dialog's own element while it is open; it stops at the first focus it
  * gives, at the person's first key, press, click, wheel or input anywhere in the page, at any focus it didn't give
- * itself, and when the focus is somewhere the opening didn't put it. Only a mark of its own that is seen and reachable
+ * itself, when the focus is somewhere the opening didn't put it, and `LATE_FOCUS_MS` (10 s) after the opening. Only a mark of its own that is seen and reachable
  * counts (not one in a closed dialog inside it, a hidden part, or under `inert` or `aria-hidden`). A field that never comes costs that observer only. It
  * also runs once at the opening, after Astryx, so a box marked `data-autofocus` there hands the focus to its field.
  */
@@ -69,12 +76,14 @@ function useLateAutofocus(box: {current: HTMLDialogElement | null}, isWatching: 
     // While the watch itself gives the focus: the focus events that come with it are not the person's.
     let isPlacing = false;
     const observer = new MutationObserver(() => place());
+    const timer = setTimeout(() => stop(), LATE_FOCUS_MS);
     const act = () => {
       if (!isPlacing) stop();
     };
     const stop = () => {
       if (isDone) return;
       isDone = true;
+      clearTimeout(timer);
       observer.disconnect();
       for (const move of MOVES) document.removeEventListener(move, act, true);
     };
@@ -103,7 +112,7 @@ function useLateAutofocus(box: {current: HTMLDialogElement | null}, isWatching: 
 
 /**
  * Astryx's `Dialog`, the same props and look, with one addition: the first `[data-autofocus]` that appears inside it
- * after it opened takes the focus, unless the person has already pressed, typed or moved the focus. A dialog whose
+ * after it opened takes the focus, unless the person has already pressed, typed or moved the focus, within 10 seconds of the opening. A dialog whose
  * fields come after a read gets the same first focus as one whose fields are there at once.
  *
  * A plain box marked `data-autofocus` (such as `<div data-autofocus>` around a `TextInput` or a `RadioList`) gives the

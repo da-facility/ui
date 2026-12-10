@@ -109,3 +109,16 @@ test('a wheel scrolled before the field came keeps the focus where it is', async
   await page.waitForTimeout(500);
   expect(await focused(page)).toBe(before);
 });
+
+test('a field that comes after the 10 seconds the dialog watches leaves the focus where the opening put it', async ({page}) => {
+  // The page's clock, so the 12 seconds pass at once (the dialog's limit and the example's read both run on it).
+  await page.clock.install();
+  await open(page, 'too-late');
+  const atOpening = await focused(page);
+  await page.clock.runFor(12_500);
+  await expect(field(page)).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(await focused(page)).toBe(atOpening);
+  await expect(field(page)).not.toBeFocused();
+  expect(await focusInDialog(page)).toBe(true);
+});
