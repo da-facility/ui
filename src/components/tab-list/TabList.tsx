@@ -52,16 +52,27 @@ export function TabList({pinnedEnd, ref, className, children, onFocus, ...props}
     box.className = 'da-tab-list__pinned';
     box.setAttribute('data-tab-pinned', '');
     nav.appendChild(box);
+    const strip = nav.querySelector<HTMLElement>(':scope > .astryx-tab-strip');
     const measure = () => {
       const gap = parseFloat(getComputedStyle(nav).columnGap) || 0;
       nav.style.setProperty('--da-tab-pinned-size', `${box.getBoundingClientRect().width + gap}px`);
+      more();
+    };
+    // While the strip has more toward its end, a line at the box's start says so (`data-more`): with touch there is no
+    // arrow, and the strip's end can fall in the gap between two tabs, with nothing cut under its fade.
+    const more = () => {
+      if (!strip) return;
+      box.toggleAttribute('data-more', strip.scrollWidth - strip.clientWidth - Math.abs(strip.scrollLeft) > 1);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(box);
+    if (strip) observer.observe(strip);
+    strip?.addEventListener('scroll', more, {passive: true});
     setSlot(box);
     return () => {
       observer.disconnect();
+      strip?.removeEventListener('scroll', more);
       box.remove();
       nav.style.removeProperty('--da-tab-pinned-size');
       setSlot(null);

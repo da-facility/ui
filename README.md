@@ -79,7 +79,7 @@ The rule: **apps import from this package; a re-export becomes a wrapper only wh
 </TabList>
 ```
 
-The pinned item is drawn in a box of its own after the strip (`.da-tab-list__pinned`, `[data-tab-pinned]`), its width measured with one `ResizeObserver` for the end arrow (`--da-tab-pinned-size`); until that box exists, in the server's render, it is the strip's last tab. `/tab-list` (waiting), `/tab-list/none` and `/tab-list/tablist`, `tests/tab-list.spec.ts`.
+The pinned item is drawn in a box of its own after the strip (`.da-tab-list__pinned`, `[data-tab-pinned]`), its width measured with one `ResizeObserver` for the end arrow (`--da-tab-pinned-size`); while the strip has more toward its end the box carries `data-more` and draws a short line at its start, the room for it kept either way; until that box exists, in the server's render, it is the strip's last tab. `/tab-list` (waiting), `/tab-list/none` and `/tab-list/tablist`, `tests/tab-list.spec.ts`.
 
 What an app still sets up from Astryx itself: installing `@astryxdesign/core` and `@stylexjs/stylex` (peers), its theme (`@astryxdesign/theme-neutral`, or one built with `astryx theme build`), and the stylesheets `@astryxdesign/core/reset.css`, `@astryxdesign/core/astryx.css` and the theme's CSS, as in "Set up".
 

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import {expect, test, type Page} from '@playwright/test';
-import {collectErrors, isMobile} from './helpers';
+import {collectErrors, isMobile, presetTweaks} from './helpers';
 
 const row = (page: Page) => page.locator('.astryx-tab-list');
 const strip = (page: Page) => page.locator('.astryx-tab-strip');
@@ -123,4 +123,30 @@ test('without a pinned item the row is Astryx\'s, every tab in the strip', async
   await expect(strip(page).locator('[data-tab-value]').last()).toHaveAttribute('data-tab-value', 'requests');
   const results = await new AxeBuilder({page}).include('.tab-list-example').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(results.violations).toEqual([]);
+});
+
+test('while the strip has more toward its end, a line at the pinned item\'s start says so, in either language, also on touch', async ({page}) => {
+  const line = () => pinned(page).evaluate(e => {
+    const s = getComputedStyle(e, '::before');
+    return {shown: e.hasAttribute('data-more'), color: s.borderInlineStartColor, width: s.borderInlineStartWidth};
+  });
+  const transparent = (c: string) => c === 'transparent' || /rgba\(.*,\s*0\)$/.test(c);
+  for (const croatian of [false, true]) {
+    await page.setViewportSize({width: 360, height: 700});
+    await presetTweaks(page, 'tab-list', {}, {croatian});
+    await page.goto('/render/tab-list');
+    await expect(pinned(page)).toHaveCount(1);
+    // At the start the strip has more toward its end (at 360 px in English the last whole tab can end in the gap,
+    // with nothing cut under the fade): the line is drawn.
+    await expect.poll(async () => (await line()).shown).toBe(true);
+    const drawn = await line();
+    expect(transparent(drawn.color)).toBe(false);
+    expect(drawn.width).toBe('1px');
+    const before = await box(page, '[data-tab-pinned]');
+    // At the strip's end there is nothing more: no line, and the pinned item hasn't moved for it.
+    await strip(page).evaluate(e => e.scrollTo({left: e.scrollWidth, behavior: 'instant'}));
+    await expect.poll(async () => (await line()).shown).toBe(false);
+    expect(transparent((await line()).color)).toBe(true);
+    expect(await box(page, '[data-tab-pinned]')).toEqual(before);
+  }
 });

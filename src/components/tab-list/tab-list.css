@@ -10,6 +10,25 @@
   align-self: flex-start;
   flex: none;
   gap: inherit;
+  position: relative;
+  padding-inline-start: var(--spacing-2, 8px);
+}
+
+/*
+ * A short line at the box's start while the strip has more toward its end ([data-more], set from the strip's scroll):
+ * the room is kept either way, so nothing moves when it comes and goes. With touch there is no arrow, and the strip's
+ * end can fall in the gap between two tabs; it also keeps the last tab before it and the pinned one apart.
+ */
+.da-tab-list__pinned::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 25%;
+  border-inline-start: 1px solid transparent;
+}
+
+.da-tab-list__pinned[data-more]::before {
+  border-inline-start-color: var(--color-border-emphasized);
 }
 
 .da-tab-list--pinned > .astryx-tab-scroll-button {
