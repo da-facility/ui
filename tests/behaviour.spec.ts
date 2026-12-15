@@ -187,6 +187,7 @@ test.describe('interactions', () => {
     });
 
     test(`sidebar navigation drawer and chat ${theme}`, async ({page}, testInfo) => {
+      test.slow(testInfo.project.name.endsWith('mobile'), 'Record both drawer edges and the chat sheet, including their transitions.');
       await open(page, 'sidebar/profile', 'sidebar', {assistant: true}, {darkMode});
       if (testInfo.project.name.endsWith('mobile')) {
         await page.getByRole('button', {name: 'Open settings navigation', exact: true}).click();
