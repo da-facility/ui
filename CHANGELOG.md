@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+New:
+
+- `TabList`: `pinnedEnd` holds one item (a `Tab`) at the row's end, outside the part that scrolls, for a tab that must stay in sight while the others are wider than the row (such as one with a number of things waiting). The other tabs scroll under the row's fade and arrows, which now end before the pinned item and never cover it. It is the row's last stop for the keyboard, in order, and with `role="tablist"` one of the tablist's tabs. Without `pinnedEnd` nothing changes: `TabList` is now the library's wrapper of Astryx's, with the same props.
+
 ## 1.14.0
 
 New:

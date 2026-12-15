@@ -51,7 +51,9 @@ export {
 export {Skeleton, type SkeletonProps} from '@astryxdesign/core/Skeleton';
 export {Spinner, type SpinnerProps} from '@astryxdesign/core/Spinner';
 export {Switch, type SwitchProps} from '@astryxdesign/core/Switch';
-export {Tab, TabList, type TabListProps, type TabProps} from '@astryxdesign/core/TabList';
+export {Tab, type TabProps} from '@astryxdesign/core/TabList';
+// The library's wrapper: Astryx's TabList, plus one item pinned at the row's end (`pinnedEnd`).
+export {TabList, type TabListProps} from './components/tab-list/TabList';
 export {
   Table,
   TableBody,

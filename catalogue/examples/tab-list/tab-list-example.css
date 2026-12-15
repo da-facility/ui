@@ -1,0 +1,16 @@
+.tab-list-example {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  color: var(--color-text-primary);
+}
+
+.tab-list-example h1,
+.tab-list-example p {
+  margin: 0;
+}
+
+.tab-list-example__panel {
+  color: var(--color-text-secondary);
+}

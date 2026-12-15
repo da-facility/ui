@@ -1,0 +1,17 @@
+/*
+ * TabList's pinned end item (pinnedEnd): its box follows the scrolling strip in the row, as tall as the tabs, and
+ * never shrinks; the strip takes what is left. The end arrow, which Astryx places at the row's end, stops before the
+ * box (its width and the row's gap, measured into --da-tab-pinned-size). The start arrow keeps its place: with both
+ * insets set and a fixed width, the browser ignores the end one there.
+ */
+.da-tab-list__pinned {
+  display: flex;
+  align-items: stretch;
+  align-self: flex-start;
+  flex: none;
+  gap: inherit;
+}
+
+.da-tab-list--pinned > .astryx-tab-scroll-button {
+  inset-inline-end: var(--da-tab-pinned-size, 0px);
+}
