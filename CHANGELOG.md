@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+New:
+
+- `SidebarLayout` can show a two-hand button beside Close menu in the floating drawer. Set `mobileNavigationSideControl="hands"` and pass `onMobileNavigationSideChange`. The filled hand shows the current side. Tap to move the drawer and its menu button to the other edge without closing the drawer. The default and the top bar keep the labelled switch.
+
 ## 1.13.0
 
 New:

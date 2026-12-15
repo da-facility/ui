@@ -22,7 +22,7 @@ test('built-in strings follow the provider’s locale', async ({page}, testInfo)
   if (isMobile(testInfo)) {
     await page.getByRole('button', {name: 'Otvori izbornik (settings navigation)'}).click();
     await expect(drawer(page).getByRole('button', {name: 'Zatvori izbornik'})).toBeVisible();
-    await expect(drawer(page).getByRole('switch', {name: 'Navigacija za ljevake'})).toBeAttached();
+    await expect(drawer(page).getByRole('button', {name: 'Navigacija za ljevake'})).toBeAttached();
     await drawer(page).getByRole('button', {name: 'Zatvori izbornik'}).click();
   } else {
     await expect(page.getByRole('button', {name: 'Projekti: Da Facility'})).toBeVisible();

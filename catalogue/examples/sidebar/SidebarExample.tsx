@@ -116,6 +116,7 @@ export function SidebarExample({page: pageId, onPageChange, tweaks, onTweakChang
       ]}
     />}
     mobileNavigationFooter={tweaks.topBar ? null : undefined}
+    mobileNavigationSideControl="hands"
     onMobileNavigationSideChange={side => onTweakChange('leftHanded', side === 'left')}
     mobileNavigationOffset={112}
     mobileNavigationArtwork={<img className="sidebar-example__sky" src={clearSky} alt="" draggable={false} />}>

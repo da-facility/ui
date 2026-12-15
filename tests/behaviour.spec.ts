@@ -192,6 +192,11 @@ test.describe('interactions', () => {
         await page.getByRole('button', {name: 'Open settings navigation', exact: true}).click();
         await expect(page.getByRole('dialog', {name: 'Settings navigation', exact: true})).toBeVisible();
         await record(page, `sidebar-drawer-open--${theme}`, {fullPage: false});
+        const hands = page.getByRole('dialog', {name: 'Settings navigation', exact: true}).getByRole('button', {name: 'Left-handed navigation'});
+        await hands.click();
+        await expect(hands).toHaveAttribute('aria-pressed', 'true');
+        await record(page, `sidebar-drawer-left--${theme}`, {fullPage: false});
+        await hands.click();
         await page.getByRole('button', {name: 'Close menu'}).click();
       }
       await page.getByRole('button', {name: 'Ask anything'}).click();

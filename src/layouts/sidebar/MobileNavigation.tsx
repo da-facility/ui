@@ -5,6 +5,8 @@ import {MobileNav} from '@astryxdesign/core/MobileNav';
 import {Switch} from '@astryxdesign/core/Switch';
 import {useDirection} from '@astryxdesign/core/i18n';
 import {scrollAreaClassName} from '../../components/scroll/ScrollArea';
+import HandOutline from '@heroicons/react/24/outline/HandRaisedIcon';
+import HandSolid from '@heroicons/react/24/solid/HandRaisedIcon';
 import {useMessages} from '../../i18n';
 import './mobile-navigation.css';
 
@@ -49,6 +51,7 @@ type MobileNavigationProps = {
   navigationArtwork?: ReactNode;
   scrollStyle: CSSProperties;
   side: MobileNavigationSide;
+  sideControl: 'switch' | 'hands';
   onSideChange?: (side: MobileNavigationSide) => void;
   /** `top-bar`: the layout renders the button in its header with `triggerRef`. */
   trigger: MobileNavigationTrigger;
@@ -70,6 +73,7 @@ export function MobileNavigation({
   navigationArtwork,
   scrollStyle,
   side,
+  sideControl,
   onSideChange,
   trigger,
   triggerRef,
@@ -80,6 +84,16 @@ export function MobileNavigation({
   const t = useMessages();
   // The top bar's drawer starts its list at the top, under the header, and has one close control.
   const isTopBar = trigger === 'top-bar';
+  const showHands = !isTopBar && sideControl === 'hands' && onSideChange != null;
+  const LeftHand = side === 'left' ? HandSolid : HandOutline;
+  const RightHand = side === 'right' ? HandSolid : HandOutline;
+  const closeButton = <Button
+    className="mobile-navigation__close"
+    label={t('@da-facility.mobileNavigation.close')}
+    icon={<Icon icon="close" />}
+    variant="secondary"
+    onClick={() => onOpenChange(false)}
+  />;
 
   // Astryx positions the drawer by logical edge; translate the physical side.
   const direction = useDirection();
@@ -121,20 +135,25 @@ export function MobileNavigation({
         {/* With the top bar, the drawer's own X (and Escape, and the backdrop) close it: no second close button. */}
         {(navigationFooter || onSideChange || !isTopBar) && <footer className="mobile-navigation__footer">
           {navigationFooter}
-          {onSideChange && <Switch
+          {onSideChange && !showHands && <Switch
             label={t('@da-facility.mobileNavigation.leftHanded')}
             value={side === 'left'}
             onChange={isLeft => onSideChange(isLeft ? 'left' : 'right')}
             labelPosition={side === 'left' ? 'end' : 'start'}
             labelSpacing="spread"
           />}
-          {!isTopBar && <Button
-            className="mobile-navigation__close"
-            label={t('@da-facility.mobileNavigation.close')}
-            icon={<Icon icon="close" />}
-            variant="secondary"
-            onClick={() => onOpenChange(false)}
-          />}
+          {showHands ? <div className="mobile-navigation__actions">
+            <Button
+              className="mobile-navigation__hands"
+              label={t('@da-facility.mobileNavigation.leftHanded')}
+              aria-pressed={side === 'left'}
+              variant="secondary"
+              isIconOnly
+              icon={<span className="mobile-navigation__pair" aria-hidden="true"><LeftHand /><RightHand /></span>}
+              onClick={() => onSideChange(side === 'left' ? 'right' : 'left')}
+            />
+            {closeButton}
+          </div> : !isTopBar && closeButton}
         </footer>}
       </div>
     </MobileNav>

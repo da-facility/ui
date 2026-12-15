@@ -13,7 +13,7 @@
   },
   "@da-facility.mobileNavigation.leftHanded": {
     "defaultMessage": "Left-handed navigation",
-    "description": "Switch that moves the menu button and drawer to the left edge."
+    "description": "Toggle that moves the menu button and drawer to the left edge."
   },
   "@da-facility.userMenu.label": {
     "defaultMessage": "Account menu for {name}",

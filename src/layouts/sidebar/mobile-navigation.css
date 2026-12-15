@@ -109,6 +109,38 @@
   min-height: 48px;
 }
 
+/* Both the button and the hands refer to physical screen edges, including in RTL. */
+.mobile-navigation__actions {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 8px;
+  direction: ltr;
+}
+
+.mobile-navigation__actions:dir(rtl) .mobile-navigation__close {
+  direction: rtl;
+}
+
+.mobile-navigation__hands.mobile-navigation__hands {
+  width: 60px;
+  height: 48px;
+  padding: 0;
+}
+
+.mobile-navigation__pair {
+  display: flex;
+}
+
+.mobile-navigation__pair svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.75;
+}
+
+.mobile-navigation__pair svg:last-child {
+  transform: scaleX(-1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-navigation__drawer > div {
     transition-duration: 0s;

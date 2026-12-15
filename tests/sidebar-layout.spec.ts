@@ -207,7 +207,19 @@ test.describe('mobile navigation drawer', () => {
 
     await drawerTrigger(page).tap();
     await waitForDrawerEdge(page, 'right');
-    await drawer(page).getByRole('switch', {name: 'Left-handed navigation'}).click();
+    const hands = drawer(page).getByRole('button', {name: 'Left-handed navigation'});
+    const close = drawer(page).getByRole('button', {name: 'Close menu', exact: true});
+    await expect(hands).toHaveAttribute('aria-pressed', 'false');
+    await expect(hands.locator('svg').last()).toHaveAttribute('fill', 'currentColor');
+    const buttonBox = (await hands.boundingBox())!;
+    const closeBox = (await close.boundingBox())!;
+    expect(buttonBox.y).toBeCloseTo(closeBox.y);
+    expect(buttonBox.x + buttonBox.width).toBeLessThan(closeBox.x);
+    expect(buttonBox.height).toBeGreaterThanOrEqual(48);
+    await hands.tap();
+    await expect(hands).toHaveAttribute('aria-pressed', 'true');
+    await expect(hands.locator('svg').first()).toHaveAttribute('fill', 'currentColor');
+    await expect(hands.locator('svg').last()).toHaveAttribute('fill', 'none');
     await waitForDrawerEdge(page, 'left');
     expect(await scrollY(page)).toBe(before);
 

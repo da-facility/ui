@@ -74,6 +74,8 @@ export type SidebarLayoutProps = Pick<PageScrollProps, 'background' | 'overscrol
    * already holds the person's menu.
    */
   mobileNavigationFooter?: ReactNode;
+  /** With a floating menu, 'hands' puts a two-hand button beside Close menu. Defaults to the labelled switch. */
+  mobileNavigationSideControl?: 'switch' | 'hands';
   /** Shows a left-handed toggle in the mobile drawer. The app owns persistence. */
   onMobileNavigationSideChange?: (side: MobileNavigationSide) => void;
   /** Distance in pixels between the floating mobile menu button and whatever is below it. */
@@ -111,6 +113,7 @@ export function SidebarLayout({
   mobileTitle,
   mobileTopBarEnd,
   mobileNavigationFooter,
+  mobileNavigationSideControl = 'switch',
   onMobileNavigationSideChange,
   mobileNavigationOffset = 20,
   mobileNavigationArtwork,
@@ -185,6 +188,7 @@ export function SidebarLayout({
       navigationArtwork={mobileNavigationArtwork}
       scrollStyle={scrollStyle}
       side={mobileNavigationSide}
+      sideControl={mobileNavigationSideControl}
       onSideChange={onMobileNavigationSideChange}
       trigger={mobileNavigationTrigger}
       triggerRef={triggerRef}
