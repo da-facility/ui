@@ -267,3 +267,9 @@
     transition: none;
   }
 }
+
+/* An image that didn't arrive, while it may still be asked for again (`TILE_RETRY_PAUSES`): the calm empty well,
+   without the broken mark. */
+.media-tile[data-retrying] .media-tile__mark {
+  visibility: hidden;
+}

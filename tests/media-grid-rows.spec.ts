@@ -190,7 +190,9 @@ test('an image that doesn’t load: the tile says so and still opens; the viewer
   await page.goto('/render/media-grid');
   await expect(tile(page, 0)).toHaveAttribute('data-state', 'failed');
   await expect(link(page, 0)).toHaveAccessibleName(/, couldn’t be loaded$/);
-  await expect(tile(page, 0).locator('.media-tile__mark')).toBeVisible();
+  // While it may still be asked for again: the calm empty well, no broken mark.
+  await expect(tile(page, 0)).toHaveAttribute('data-retrying', 'true');
+  await expect(tile(page, 0).locator('.media-tile__mark')).toBeHidden();
   await link(page, 0).click();
   const alert = page.getByRole('dialog').getByRole('alert');
   // Neither the thumbnail nor the preview loaded: nothing of the photo shows.
@@ -211,4 +213,72 @@ test('a jump into what isn’t loaded yet stays where the person put it while th
   await expect(page.getByText('All 240 photos are loaded.')).toBeAttached({timeout: 20_000});
   const y = await page.evaluate(() => scrollY);
   expect(Math.abs(y - target)).toBeLessThan(800);
+});
+
+test('a thumbnail that didn’t arrive is asked for again when the window comes back, only on screen, a few times, then marked', async ({page}) => {
+  await page.clock.install();
+  await presetTweaks(page, 'media-grid', {rows: true});
+  let failing = true;
+  const asked = new Map<string, number>();
+  await page.route(/\?size=thumb/, route => {
+    const url = route.request().url();
+    asked.set(url, (asked.get(url) ?? 0) + 1);
+    return failing ? route.abort() : route.continue();
+  });
+  await page.goto('/render/media-grid');
+  await expect(tile(page, 0)).toHaveAttribute('data-retrying', 'true');
+  await page.waitForTimeout(500);
+  const before = [...asked.values()].reduce((a, b) => a + b, 0);
+  const seen = await page.locator('.media-tile[data-state="failed"]').evaluateAll(tiles => tiles.filter(t => {
+    const box = t.getBoundingClientRect();
+    return box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
+  }).length);
+  // Back before the pause: nothing asked.
+  await page.evaluate(() => dispatchEvent(new Event('focus')));
+  await page.waitForTimeout(300);
+  expect([...asked.values()].reduce((a, b) => a + b, 0)).toBe(before);
+  // After the pause, the window comes back: only the tiles on the screen ask again, each once.
+  await page.clock.fastForward(6_000);
+  await page.evaluate(() => dispatchEvent(new Event('focus')));
+  await page.waitForTimeout(500);
+  const again = [...asked.values()].reduce((a, b) => a + b, 0) - before;
+  expect(again).toBeGreaterThan(0);
+  expect(again).toBeLessThanOrEqual(seen);
+  // Still failing: after its last try the tile shows its mark, and asks no more.
+  for (const pause of [30_000, 120_000]) {
+    await page.clock.fastForward(pause + 1_000);
+    await page.evaluate(() => dispatchEvent(new Event('online')));
+    await page.waitForTimeout(300);
+  }
+  await expect(tile(page, 0)).not.toHaveAttribute('data-retrying', 'true');
+  await expect(tile(page, 0).locator('.media-tile__mark')).toBeVisible();
+  const done = [...asked.values()].reduce((a, b) => a + b, 0);
+  await page.clock.fastForward(600_000);
+  await page.evaluate(() => dispatchEvent(new Event('focus')));
+  await page.waitForTimeout(300);
+  expect([...asked.values()].reduce((a, b) => a + b, 0)).toBe(done);
+});
+
+test('a thumbnail that didn’t arrive loads once storage is back and the window comes back', async ({page}) => {
+  await page.clock.install();
+  await presetTweaks(page, 'media-grid', {rows: true});
+  let failing = true;
+  await page.route(/\?size=thumb/, route => (failing ? route.abort() : route.continue()));
+  await page.goto('/render/media-grid');
+  await expect(tile(page, 0)).toHaveAttribute('data-retrying', 'true');
+  failing = false;
+  await page.clock.fastForward(6_000);
+  await page.evaluate(() => dispatchEvent(new Event('focus')));
+  await expect(tile(page, 0)).not.toHaveAttribute('data-state', 'failed');
+  await expect(tile(page, 0).locator('.media-tile__image')).toBeVisible();
+});
+
+test('the viewer draws nothing broken: no thumbnail that failed, no preview that failed', async ({page}) => {
+  await page.route(/\?size=(thumb|mid|preview)/, route => route.abort());
+  await presetTweaks(page, 'media-grid', {rows: true});
+  await page.goto('/render/media-grid');
+  await link(page, 0).click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('The image couldn’t be loaded.');
+  await expect(page.locator('.media-viewer__image--thumb')).toHaveCount(0);
+  await expect(page.locator('.media-viewer__image--preview')).toHaveCSS('visibility', 'hidden');
 });

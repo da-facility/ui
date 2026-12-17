@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+New:
+
+- `MediaGrid` and `MediaTile`: a thumbnail that didn't arrive (storage away, the network gone) is asked for again when the window comes back (focus, the tab shown again) or the network reports itself, only for tiles on the screen, at most three times with pauses (5 s, 30 s, 2 min, `TILE_RETRY_PAUSES`), never in a loop: a gallery of thousands asks again only for what is seen. Meanwhile the tile is the calm empty well (`data-retrying`), and the broken-image mark shows only after the last try. Before, a tile that failed once stayed broken until the page was loaded again.
+
+Other changes:
+
+- `MediaViewer`: an image that didn't load no longer shows the browser's broken-picture icon and its frame. A thumbnail that failed isn't drawn, and a preview that failed is hidden while the viewer says so with "Try again" ("Try again" asks for the thumbnail anew too).
+
 ## 1.15.0
 
 New:

@@ -487,3 +487,9 @@ html:has(.media-viewer[open]) {
     height: 44px;
   }
 }
+
+/* An image that didn't load draws nothing of its own: the browser's broken-picture icon and frame stay hidden while
+   the viewer says it failed, with "Try again". */
+.media-viewer__image--preview[data-failed] {
+  visibility: hidden;
+}

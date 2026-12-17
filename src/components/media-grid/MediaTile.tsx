@@ -1,4 +1,4 @@
-import {memo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode} from 'react';
+import {memo, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode} from 'react';
 import {useLinkComponent} from '@astryxdesign/core/Link';
 import {useMessages} from '../../i18n';
 import './media-tile.css';
@@ -133,6 +133,19 @@ type TileProps = Omit<MediaTileProps, 'onSelectedChange' | 'onClick'> & {
 const LONG_PRESS = 500;
 
 /**
+ * A thumbnail that didn't arrive is asked for again when the window comes back (focus, the tab shown again) or the
+ * network reports itself (`online`), only while its tile is on the screen, at most this many times, each at least the
+ * pause after the last (never in a loop): a gallery of thousands asks again only for what is seen.
+ */
+export const TILE_RETRY_PAUSES = [5_000, 30_000, 120_000];
+
+function onScreen(element: Element | null) {
+  if (!element) return false;
+  const box = element.getBoundingClientRect();
+  return box.bottom > 0 && box.right > 0 && box.top < window.innerHeight && box.left < window.innerWidth;
+}
+
+/**
  * The tile itself, shared by `MediaTile` and `MediaGrid`. Handlers take the
  * tile's index, so a grid passes the same functions to every tile and only
  * tiles whose own props change re-render.
@@ -151,12 +164,36 @@ export const Tile = memo(function Tile({src, state, alt, width, height, placehol
   const t = useMessages();
   const Link = useLinkComponent();
   const press = useRef<{timer: number; x: number; y: number; fired: boolean} | null>(null);
-  // An image that exists but didn't load: the broken mark until another address comes.
+  // An image that exists but didn't load: a calm empty tile while it may be asked for again, then the broken mark,
+  // until another address comes.
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  const [tries, setTries] = useState({src: undefined as string | undefined, count: 0, at: 0});
+  const triesNow = tries.src === src ? tries.count : 0;
+  const box = useRef<HTMLDivElement>(null);
+  const broken = Boolean(src) && brokenSrc === src;
+  const mayRetry = broken && triesNow < TILE_RETRY_PAUSES.length;
+  useEffect(() => {
+    if (!mayRetry) return;
+    const failedAt = Date.now();
+    const again = () => {
+      if (document.visibilityState === 'hidden' || navigator.onLine === false || !onScreen(box.current)) return;
+      if (Date.now() - Math.max(failedAt, tries.at) < TILE_RETRY_PAUSES[triesNow]!) return;
+      setTries({src, count: triesNow + 1, at: Date.now()});
+      setBrokenSrc(null);
+    };
+    window.addEventListener('focus', again);
+    window.addEventListener('online', again);
+    document.addEventListener('visibilitychange', again);
+    return () => {
+      window.removeEventListener('focus', again);
+      window.removeEventListener('online', again);
+      document.removeEventListener('visibilitychange', again);
+    };
+  }, [mayRetry, src, triesNow, tries.at]);
 
   if (!src && !state) return <div className="media-tile" data-index={index} data-loading="true" aria-hidden="true" style={place} />;
   const listItem = position === undefined ? undefined : {role: 'listitem', 'aria-posinset': position, 'aria-setsize': setSize ?? -1};
-  const notLoaded = Boolean(src) && brokenSrc === src;
+  const notLoaded = broken;
   const missing = notLoaded ? 'failed' : src ? undefined : state;
 
   // A long press on a touch screen selects instead of opening.
@@ -194,7 +231,7 @@ export const Tile = memo(function Tile({src, state, alt, width, height, placehol
     onOpen?.(index, event);
   }
 
-  return <div className="media-tile" data-index={index} data-selected={isSelected || undefined} data-selecting={isSelecting || undefined} data-state={missing} data-narrow={typeof place?.width === 'number' && place.width < 96 ? true : undefined} data-fit={fitsInside(width, height, place) ? 'contain' : undefined} style={placeholder && src ? {...place, '--da-media-tile-placeholder': placeholder} as CSSProperties : place} {...listItem}>
+  return <div ref={box} className="media-tile" data-index={index} data-retrying={mayRetry || undefined} data-selected={isSelected || undefined} data-selecting={isSelecting || undefined} data-state={missing} data-narrow={typeof place?.width === 'number' && place.width < 96 ? true : undefined} data-fit={fitsInside(width, height, place) ? 'contain' : undefined} style={placeholder && src ? {...place, '--da-media-tile-placeholder': placeholder} as CSSProperties : place} {...listItem}>
     <Link
       className="media-tile__link"
       href={href}
@@ -219,7 +256,7 @@ export const Tile = memo(function Tile({src, state, alt, width, height, placehol
             {missing === 'pending' && <span className="media-tile__label" aria-hidden="true">{t('@da-facility.mediaTile.pending')}</span>}
             <span className="media-tile__visually-hidden">{alt}, {t(notLoaded ? '@da-facility.mediaTile.notLoaded' : missing === 'failed' ? '@da-facility.mediaTile.failed' : '@da-facility.mediaTile.pending')}</span>
           </span>
-        : <img className="media-tile__image" src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" draggable={false} onError={() => setBrokenSrc(src ?? null)} />}
+        : <img key={triesNow} className="media-tile__image" src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" draggable={false} onError={() => setBrokenSrc(src ?? null)} />}
       {caption && <span className="media-tile__caption" aria-hidden="true">
         <CaptionLine className="media-tile__caption-title" line={caption.title} ranges={caption.marks?.title} />
         {caption.text && <CaptionLine className="media-tile__caption-text" line={caption.text} ranges={caption.marks?.text} />}

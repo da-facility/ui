@@ -169,6 +169,8 @@ export function MediaViewer({
   const [zoom, setZoomState] = useState<Zoom | null>(null);
   const [loaded, setLoaded] = useState<{preview: string | null; full: string | null; thumb?: string | null}>({preview: null, full: null});
   // The preview that didn't load, and how often it was asked for again (a new image element each time).
+  // A thumbnail that didn't load isn't drawn (the browser's broken-picture icon and frame would show).
+  const [failedThumb, setFailedThumb] = useState<string | null>(null);
   const [failedPreview, setFailedPreview] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [announcement, setAnnouncement] = useState('');
@@ -465,7 +467,7 @@ export function MediaViewer({
               />
             </div>
           : <div className="media-viewer__photo" style={{'--media-viewer-ratio': ratio} as CSSProperties} key={item.id}>
-              {item.thumbUrl && !isPreviewLoaded && <img className="media-viewer__image media-viewer__image--thumb" src={item.thumbUrl} alt="" draggable={false} onLoad={() => setLoaded(current => ({...current, thumb: item.thumbUrl}))} ref={image => {
+              {item.thumbUrl && failedThumb !== item.thumbUrl && !isPreviewLoaded && <img className="media-viewer__image media-viewer__image--thumb" src={item.thumbUrl} alt="" draggable={false} onLoad={() => setLoaded(current => ({...current, thumb: item.thumbUrl}))} onError={() => setFailedThumb(item.thumbUrl ?? null)} ref={image => {
                 if (image?.complete && image.naturalWidth > 0 && loaded.thumb !== item.thumbUrl) setLoaded(current => ({...current, thumb: item.thumbUrl}));
               }} />}
               <img
@@ -474,6 +476,8 @@ export function MediaViewer({
                 alt={item.alt}
                 draggable={false}
                 data-loaded={isPreviewLoaded || !item.thumbUrl || undefined}
+                // Failed: hidden while the sentence and "Try again" say so (no broken-picture icon, no frame).
+                data-failed={failedPreview === shownUrl || undefined}
                 ref={image => {
                   if (image?.complete && image.naturalWidth > 0 && loaded.preview !== shownUrl) setLoaded(current => ({...current, preview: shownUrl}));
                 }}
@@ -484,7 +488,7 @@ export function MediaViewer({
               {failedPreview === shownUrl && !isPreviewLoaded && <div className="media-viewer__failed" role="alert">
                 {/* With the thumbnail on screen the person still sees the photo: what is missing is the sharper image. */}
                 <span>{t(item.thumbUrl && loaded.thumb === item.thumbUrl ? '@da-facility.mediaViewer.notLoadedLarger' : '@da-facility.mediaViewer.notLoaded')}</span>
-                <button type="button" className="media-viewer__retry" onClick={() => { setFailedPreview(null); setAttempt(n => n + 1); }}>
+                <button type="button" className="media-viewer__retry" onClick={() => { setFailedPreview(null); setFailedThumb(null); setAttempt(n => n + 1); }}>
                   {t('@da-facility.mediaViewer.retry')}
                 </button>
               </div>}
