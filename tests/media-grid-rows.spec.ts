@@ -52,12 +52,14 @@ test('10,000 photos: only the rows near the window are in the document, the scro
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(atTop.height);
   // The middle, reached in one jump as with the scrollbar.
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2));
-  await expect(page.locator('.media-tile[aria-posinset]').nth(1)).toBeAttached();
-  const middle = await page.evaluate(() => Math.min(...[...document.querySelectorAll<HTMLElement>('.media-tile[aria-posinset]')]
+  // The first photo in the window. Until the rows there are drawn the window holds none (the first photo and the last
+  // rows stay in the document, far away, so waiting for any two tiles waits for nothing), and a browser may draw them a
+  // frame after the jump: wait for a photo in the window before reading which one it is.
+  const firstInWindow = () => page.evaluate(() => Math.min(...[...document.querySelectorAll<HTMLElement>('.media-tile[aria-posinset]')]
     .filter(element => { const box = element.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight; })
     .map(element => Number(element.getAttribute('aria-posinset')))));
-  expect(middle).toBeGreaterThan(4000);
-  expect(middle).toBeLessThan(6000);
+  await expect.poll(firstInWindow, 'a photo in the window after the jump').toBeLessThan(6000);
+  expect(await firstInWindow()).toBeGreaterThan(4000);
 });
 
 test('keyboard and selection reach rows that aren’t drawn', async ({page}) => {
